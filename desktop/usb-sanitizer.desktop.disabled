@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=USB Sanitizer Dashboard
+Exec=sh -c 'URL=http://127.0.0.1; if command -v curl >/dev/null 2>&1; then until curl -fsS --max-time 2 "$URL" >/dev/null 2>&1; do sleep 1; done; elif command -v wget >/dev/null 2>&1; then until wget -q --spider --timeout=2 "$URL" >/dev/null 2>&1; do sleep 1; done; else sleep 10; fi; if command -v firefox >/dev/null 2>&1; then exec firefox "$URL"; elif command -v firefox-esr >/dev/null 2>&1; then exec firefox-esr "$URL"; elif command -v chromium-browser >/dev/null 2>&1; then exec chromium-browser "$URL"; else exec chromium "$URL"; fi'
+Terminal=false
+X-GNOME-Autostart-enabled=false
+Hidden=true

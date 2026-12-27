@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=USB Sanitizer Logs (Disabled)
+Exec=lxterminal -e journalctl -u usb-sanitizer.service -f
+Terminal=false
+X-GNOME-Autostart-enabled=false

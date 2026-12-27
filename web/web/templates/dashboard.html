@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>USB Sanitizer</title>
+<style>
+  :root {
+    --bg: #0f1117; --surface: #1a1d26; --border: #2a2d3a;
+    --text: #e2e8f0; --muted: #64748b;
+    --green: #22c55e; --red: #ef4444; --amber: #f59e0b;
+    --blue: #3b82f6; --purple: #8b5cf6;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Inter', system-ui, sans-serif; background: var(--bg);
+         color: var(--text); min-height: 100vh; padding: 24px; }
+  h1 { font-size: 1.5rem; font-weight: 600; margin-bottom: 4px; }
+  .subtitle { color: var(--muted); font-size: 0.875rem; margin-bottom: 32px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px;
+          max-width: 900px; margin: 0 auto; }
+  .card { background: var(--surface); border: 1px solid var(--border);
+          border-radius: 12px; padding: 20px; }
+  .card h2 { font-size: 0.75rem; font-weight: 600; text-transform: uppercase;
+              letter-spacing: .08em; color: var(--muted); margin-bottom: 16px; }
+  .status-badge { display: inline-flex; align-items: center; gap: 8px;
+                  padding: 8px 16px; border-radius: 999px; font-size: 0.875rem;
+                  font-weight: 600; }
+  .badge-idle     { background: #1e293b; color: var(--muted); }
+  .badge-scanning { background: #1e3a5f; color: var(--blue); }
+  .badge-clean    { background: #14532d; color: var(--green); }
+  .badge-threats_found { background: #450a0a; color: var(--red); }
+  .badge-error    { background: #450a0a; color: var(--red); }
+  .badge-updating { background: #2d1b6b; color: var(--purple); }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+  .scanning .dot { animation: pulse 1s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.3} }
+  .progress-track { background: #2a2d3a; border-radius: 999px;
+                    height: 8px; margin: 12px 0 6px; overflow: hidden; }
+  .progress-bar { height: 100%; border-radius: 999px;
+                  background: var(--blue); transition: width .3s ease; }
+  .progress-bar.clean { background: var(--green); }
+  .progress-bar.threats { background: var(--red); }
+  .progress-label { font-size: 0.75rem; color: var(--muted); text-align: right; }
+  .current-file { font-size: 0.75rem; color: var(--muted); margin-top: 8px;
+                  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .stat { text-align: center; padding: 12px; background: var(--bg);
+          border-radius: 8px; }
+  .stat-num { font-size: 1.75rem; font-weight: 700; }
+  .stat-label { font-size: 0.7rem; color: var(--muted); margin-top: 2px; }
+  .num-clean   { color: var(--green); }
+  .num-threat  { color: var(--red); }
+  .num-blocked { color: var(--amber); }
+  .num-total   { color: var(--text); }
+  .threat-list { list-style: none; max-height: 200px; overflow-y: auto; }
+  .threat-item { padding: 8px 0; border-bottom: 1px solid var(--border);
+                 font-size: 0.8rem; }
+  .threat-item:last-child { border-bottom: none; }
+  .threat-name { color: var(--red); font-weight: 600; font-size: 0.7rem;
+                 margin-top: 2px; }
+  .threat-layer { display: inline-block; padding: 1px 6px; border-radius: 4px;
+                  font-size: 0.65rem; background: #2a2d3a; color: var(--muted); }
+  .empty-state { color: var(--muted); font-size: 0.875rem; padding: 20px 0;
+                 text-align: center; }
+  .btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px;
+         border-radius: 8px; font-size: 0.8rem; font-weight: 600; cursor: pointer;
+         border: 1px solid var(--border); background: var(--surface);
+         color: var(--text); text-decoration: none; transition: background .15s; }
+  .btn:hover { background: #2a2d3a; }
+  .full-width { grid-column: 1 / -1; }
+  header { max-width: 900px; margin: 0 auto 28px; }
+  .actions { display: flex; gap: 8px; margin-top: 16px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>USB Sanitizer</h1>
+  <p class="subtitle" id="message">Connecting...</p>
+</header>
+
+<div class="grid">
+
+  <!-- USB Selection card -->
+  <div class="card full-width">
+    <h2>USB Selection</h2>
+    <div id="usb-list" class="empty-state">Checking USB devices...</div>
+
+    <div class="actions">
+      <button class="btn" onclick="refreshUSB()">Refresh USB</button>
+      <button class="btn" onclick="saveUSBSelection()">Save Selection</button>
+    </div>
+  </div>
+
+  <!-- Status card -->
+  <div class="card">
+    <h2>Status</h2>
+    <div id="badge" class="status-badge badge-idle">
+      <span class="dot"></span>
+      <span id="badge-text">Idle</span>
+    </div>
+    <div class="progress-track">
+      <div class="progress-bar" id="progress-bar" style="width:0%"></div>
+    </div>
+    <div class="progress-label"><span id="progress-pct">0</span>%</div>
+    <div class="current-file" id="current-file">—</div>
+  </div>
+
+  <!-- Stats card -->
+  <div class="card">
+    <h2>Session stats</h2>
+    <div class="stat-grid">
+      <div class="stat">
+        <div class="stat-num num-total" id="stat-total">0</div>
+        <div class="stat-label">Total files</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num num-clean" id="stat-clean">0</div>
+        <div class="stat-label">Clean</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num num-threat" id="stat-threats">0</div>
+        <div class="stat-label">Threats</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num num-blocked" id="stat-blocked">0</div>
+        <div class="stat-label">Blocked</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Threats card -->
+  <div class="card full-width">
+    <h2>Threat log</h2>
+    <ul class="threat-list" id="threat-list">
+      <li class="empty-state">No threats detected</li>
+    </ul>
+    <div class="actions">
+      <a class="btn" href="/api/log/download">Download full log</a>
+      <a class="btn" href="/api/quarantine" target="_blank">Quarantine list</a>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.7.5/socket.io.min.js"></script>
+<script>
+
+let usbDevices = [];
+
+async function refreshUSB() {
+  const box = document.getElementById("usb-list");
+  if (!box) return;
+
+  try {
+    const res = await fetch("/api/usb");
+    const data = await res.json();
+    usbDevices = data.devices || [];
+
+    if (!usbDevices.length) {
+      box.innerHTML = "No USB devices connected.";
+      return;
+    }
+
+    const options = usbDevices.map(d =>
+      `<option value="${d.id}">${d.label || d.name} — ${d.path} — ${d.size} — ${d.mountpoint}</option>`
+    ).join("");
+
+    const selectedSource = data.source ? data.source.id : "";
+    const selectedDest = data.destination ? data.destination.id : "";
+
+    box.innerHTML = `
+      <label style="font-size:0.8rem;color:var(--muted)">Bad / Source USB</label><br>
+      <select id="source-usb" style="width:100%;margin-top:6px;margin-bottom:14px;padding:8px;border-radius:8px;background:#0f1117;color:#e2e8f0;border:1px solid #2a2d3a">
+        ${options}
+      </select>
+
+      <label style="font-size:0.8rem;color:var(--muted)">Clean / Destination USB</label><br>
+      <select id="dest-usb" style="width:100%;margin-top:6px;margin-bottom:10px;padding:8px;border-radius:8px;background:#0f1117;color:#e2e8f0;border:1px solid #2a2d3a">
+        <option value="">Use local test output folder</option>
+        ${options}
+      </select>
+
+      <div style="margin-top:12px;font-size:0.8rem;color:var(--muted)">
+        Select the infected/untrusted USB as source, and the clean USB as destination.
+        If only one USB is connected, destination will use the local output folder.
+      </div>
+    `;
+
+    if (selectedSource) document.getElementById("source-usb").value = selectedSource;
+    if (selectedDest) document.getElementById("dest-usb").value = selectedDest;
+
+  } catch (e) {
+    box.innerHTML = "USB check failed: " + e;
+  }
+}
+
+async function saveUSBSelection() {
+  const source = document.getElementById("source-usb")?.value;
+  const destination = document.getElementById("dest-usb")?.value;
+
+  if (!source) {
+    alert("Select a source USB first.");
+    return;
+  }
+
+  if (source && destination && source === destination) {
+    alert("Source and destination cannot be the same USB.");
+    return;
+  }
+
+  const res = await fetch("/api/usb/select", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({source, destination})
+  });
+
+  const data = await res.json();
+  alert(data.message || "Selection saved");
+  refreshUSB();
+}
+
+setInterval(refreshUSB, 5000);
+refreshUSB();
+
+
+const socket = io();
+
+socket.on('connect', () => socket.emit('request_state'));
+
+socket.on('update', data => {
+  // Message
+  document.getElementById('message').textContent = data.message || '';
+
+  // Badge
+  const badge = document.getElementById('badge');
+  badge.className = `status-badge badge-${data.status}`;
+  if (data.status === 'scanning' || data.status === 'updating') badge.classList.add('scanning');
+  document.getElementById('badge-text').textContent =
+    {idle:'Idle', scanning:'Scanning', clean:'All clear',
+     threats_found:'Threats found', error:'Error', updating:'Updating defs',
+     starting:'Starting', collecting:'Collecting files'}[data.status] || data.status;
+
+  // Progress bar
+  const bar = document.getElementById('progress-bar');
+  bar.style.width = (data.progress || 0) + '%';
+  bar.className = 'progress-bar' +
+    (data.status === 'clean' ? ' clean' : '') +
+    (data.status === 'threats_found' ? ' threats' : '');
+  document.getElementById('progress-pct').textContent = data.progress || 0;
+  document.getElementById('current-file').textContent = data.current_file || '—';
+
+  // Stats
+  const s = data.summary || {};
+  document.getElementById('stat-total').textContent   = s.total_files || 0;
+  document.getElementById('stat-clean').textContent   = s.clean_files || 0;
+  document.getElementById('stat-threats').textContent = s.threatened_files || 0;
+  document.getElementById('stat-blocked').textContent = s.blocked_files || 0;
+
+  // Threat list
+  const list = document.getElementById('threat-list');
+  const threats = data.threats || [];
+  if (threats.length === 0) {
+    list.innerHTML = '<li class="empty-state">No threats detected</li>';
+  } else {
+    list.innerHTML = threats.map(t => `
+      <li class="threat-item">
+        <div>${t.file}</div>
+        <div class="threat-name">${t.threat}</div>
+        <span class="threat-layer">${t.layer}</span>
+      </li>`).join('');
+  }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+[Unit]
+Description=USB Sanitizer Dashboard and Scanner
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/home/haris/usb_sanitizer
+EnvironmentFile=-/etc/usb-sanitizer.env
+ExecStart=/usr/bin/python3 /home/haris/usb_sanitizer/run.py
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,5 @@
+[Desktop Entry]
+Type=Application
+Name=Stop USB Sanitizer
+Exec=sh -c "sudo systemctl stop usb-sanitizer.service; sudo systemctl status usb-sanitizer.service --no-pager; read -p 'Press Enter to close...'"
+Terminal=true

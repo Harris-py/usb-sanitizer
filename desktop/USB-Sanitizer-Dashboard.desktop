@@ -1,0 +1,5 @@
+[Desktop Entry]
+Type=Application
+Name=USB Sanitizer Dashboard
+Exec=sh -c "if command -v firefox >/dev/null 2>&1; then exec firefox http://localhost; elif command -v firefox-esr >/dev/null 2>&1; then exec firefox-esr http://localhost; elif command -v chromium-browser >/dev/null 2>&1; then exec chromium-browser http://localhost; else exec chromium http://localhost; fi"
+Terminal=false

@@ -1,0 +1,5 @@
+[Desktop Entry]
+Type=Application
+Name=USB Sanitizer Logs
+Exec=lxterminal -e journalctl -u usb-sanitizer.service -f
+Terminal=false

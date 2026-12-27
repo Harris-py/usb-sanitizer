@@ -1,0 +1,3 @@
+# USB Sanitizer auto-mount trigger (Phase 10)
+# Partition add events for /dev/sdXn devices only.
+ACTION=="add", SUBSYSTEM=="block", KERNEL=="sd[a-z][0-9]", RUN+="/home/haris/usb_sanitizer/scripts/usb_event_handler.sh %k"

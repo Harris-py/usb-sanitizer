@@ -1,0 +1,1131 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>VaultGuard USB | Scan Overview</title>
+  <style>
+    :root {
+      --bg: #f7f9fb;
+      --surface: #ffffff;
+      --surface-low: #f2f4f6;
+      --surface-mid: #eceef0;
+      --line: #e0e3e5;
+      --line-strong: #c7c4d8;
+      --txt: #191c1e;
+      --muted: #667085;
+      --primary: #3525cd;
+      --primary-soft: #dae2fd;
+      --danger: #ba1a1a;
+      --danger-soft: #ffdad6;
+      --ok: #157347;
+      --ok-soft: #e8f5ee;
+      --warn: #9a6700;
+      --warn-soft: #fff3cd;
+      --mono: "JetBrains Mono", "SFMono-Regular", Menlo, monospace;
+      --sans: Inter, "Segoe UI", Roboto, Arial, sans-serif;
+      --top-h: 64px;
+      --side-w: 248px;
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--txt);
+      font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+    }
+
+    .topbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: var(--top-h);
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 0 20px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .brand {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      color: var(--primary);
+    }
+
+    .top-meta {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+      border-radius: 999px;
+      border: 1px solid var(--line-strong);
+      background: var(--surface-low);
+      color: var(--muted);
+      padding: 5px 10px;
+      white-space: nowrap;
+    }
+
+    .chip.primary { color: var(--primary); border-color: #b7b2f1; background: #f0eeff; }
+    .chip.ok { color: var(--ok); border-color: #93d3b4; background: var(--ok-soft); }
+    .chip.warn { color: var(--warn); border-color: #f0d089; background: var(--warn-soft); }
+    .chip.danger { color: var(--danger); border-color: #f1aaaa; background: var(--danger-soft); }
+
+    .sidebar {
+      position: fixed;
+      left: 0;
+      top: var(--top-h);
+      width: var(--side-w);
+      height: calc(100vh - var(--top-h));
+      border-right: 1px solid var(--line);
+      background: #fbfcfd;
+      padding: 16px;
+      overflow-y: auto;
+    }
+
+    .user-card {
+      display: grid;
+      gap: 6px;
+      padding: 10px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--surface);
+      margin-bottom: 14px;
+    }
+
+    .user-name { font-size: 13px; font-weight: 700; }
+    .user-sub { font-size: 11px; color: var(--muted); }
+
+    .side-button {
+      width: 100%;
+      border: none;
+      border-radius: 10px;
+      background: var(--primary);
+      color: #fff;
+      font-weight: 700;
+      font-size: 12px;
+      padding: 10px;
+      cursor: pointer;
+      margin-bottom: 12px;
+    }
+
+    .menu { display: grid; gap: 6px; margin-bottom: 12px; }
+
+    .menu-item {
+      border-radius: 10px;
+      border: 1px solid transparent;
+      padding: 9px 10px;
+      font-size: 13px;
+      color: #3f465c;
+      background: transparent;
+      text-align: left;
+      width: 100%;
+    }
+
+    .menu-item.active {
+      background: var(--primary-soft);
+      border-color: #c6cdf5;
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    .usb-card {
+      margin-top: 10px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--surface);
+      padding: 10px;
+      display: grid;
+      gap: 6px;
+      font-size: 12px;
+    }
+
+    .usb-title { color: var(--primary); font-weight: 700; font-size: 12px; }
+    .usb-k { color: var(--muted); }
+    .usb-v { font-family: var(--mono); font-size: 11px; word-break: break-all; }
+
+    main {
+      margin-left: var(--side-w);
+      margin-top: var(--top-h);
+      padding: 20px;
+      min-height: calc(100vh - var(--top-h));
+    }
+
+    .page-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    h1 { font-size: 30px; line-height: 1.1; letter-spacing: -0.02em; }
+
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    .btn {
+      border: 1px solid var(--line-strong);
+      background: var(--surface);
+      color: var(--txt);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn:hover { background: var(--surface-low); }
+    .btn.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .btn.danger { background: var(--danger); color: #fff; border-color: var(--danger); }
+
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(160px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      min-height: 126px;
+      padding: 12px;
+      display: grid;
+      align-content: space-between;
+      gap: 8px;
+    }
+
+    .kpi-k { font-size: 12px; color: var(--muted); }
+    .kpi-v { font-size: 28px; font-weight: 800; letter-spacing: -0.02em; }
+    .kpi-v.ok { color: var(--ok); }
+    .kpi-v.danger { color: var(--danger); }
+    .kpi-v.warn { color: var(--warn); }
+
+    .progress-track {
+      width: 100%;
+      height: 7px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: var(--surface-mid);
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--primary);
+      transition: width .25s ease;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1.6fr .9fr;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .panel-h {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--line);
+      background: var(--surface-low);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .panel-t { font-size: 18px; font-weight: 700; }
+    .panel-b { padding: 12px 14px; }
+
+    .fields {
+      display: grid;
+      gap: 8px;
+    }
+
+    .field { display: grid; gap: 5px; }
+    .field label { font-size: 12px; color: var(--muted); }
+
+    select {
+      width: 100%;
+      border: 1px solid var(--line-strong);
+      border-radius: 8px;
+      background: #fff;
+      padding: 8px;
+      font-size: 13px;
+      color: var(--txt);
+    }
+
+    .meta {
+      display: grid;
+      gap: 6px;
+      margin-top: 10px;
+      font-size: 12px;
+    }
+
+    .meta-row {
+      display: grid;
+      grid-template-columns: 140px 1fr;
+      gap: 8px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 7px 8px;
+      background: #fbfcfd;
+    }
+
+    .meta-row .k { color: var(--muted); }
+
+    .status-line {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .status-pill {
+      border: 1px solid var(--line-strong);
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+      color: var(--muted);
+      background: var(--surface-low);
+    }
+
+    .status-idle, .status-usb_connected { color: var(--muted); }
+    .status-ready_for_prescan, .status-clean, .status-ai_done, .status-report_exported { color: var(--ok); }
+    .status-prescanning, .status-sanitizing, .status-scanning, .status-updating { color: var(--primary); }
+    .status-waiting_confirm, .status-prescan_done, .status-demo_mode, .status-session_reset,
+    .status-source_mounted, .status-destination_mounted { color: var(--warn); }
+    .status-threats_found, .status-error { color: var(--danger); }
+
+    .mono { font-family: var(--mono); }
+
+    .textarea {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fbfcfd;
+      padding: 10px;
+      font-size: 12px;
+      max-height: 170px;
+      overflow: auto;
+      white-space: pre-wrap;
+    }
+
+    .risk-box {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #fbfcfd;
+      padding: 10px;
+      display: grid;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .risk-level { font-size: 22px; font-weight: 800; letter-spacing: .04em; }
+    .risk-level.low { color: var(--ok); }
+    .risk-level.medium { color: var(--warn); }
+    .risk-level.high { color: var(--danger); }
+
+    .table-wrap {
+      margin-top: 12px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    thead th {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      background: var(--surface-low);
+      border-bottom: 1px solid var(--line);
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: .05em;
+      font-size: 11px;
+      padding: 10px;
+      text-align: left;
+    }
+
+    tbody td {
+      border-bottom: 1px solid var(--line);
+      padding: 10px;
+      vertical-align: top;
+    }
+
+    tbody tr:hover { background: #fafbfc; }
+
+    .path {
+      font-family: var(--mono);
+      font-size: 11px;
+      background: var(--surface-low);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 2px 6px;
+      display: inline-block;
+    }
+
+    .badge {
+      display: inline-block;
+      border-radius: 999px;
+      border: 1px solid var(--line-strong);
+      padding: 3px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .03em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .b-clean, .b-copied { color: var(--ok); border-color: #9adbb8; background: var(--ok-soft); }
+    .b-threat { color: var(--danger); border-color: #efb1b1; background: var(--danger-soft); }
+    .b-suspicious, .b-blocked { color: var(--warn); border-color: #efd69b; background: var(--warn-soft); }
+    .b-skipped { color: var(--primary); border-color: #c8c3fa; background: #f1efff; }
+
+    .tfoot {
+      padding: 10px 14px;
+      background: var(--surface-low);
+      border-top: 1px solid var(--line);
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    @media (max-width: 1200px) {
+      .kpis { grid-template-columns: 1fr 1fr; }
+      .grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 980px) {
+      .sidebar {
+        position: static;
+        width: 100%;
+        height: auto;
+        border-right: none;
+        border-bottom: 1px solid var(--line);
+      }
+      main {
+        margin-left: 0;
+      }
+      .topbar {
+        position: static;
+      }
+      .page-head { margin-top: 6px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">VaultGuard USB</div>
+    <div class="top-meta">
+      <span class="chip primary" id="top-status">Status: Idle</span>
+      <span class="chip" id="top-model">Model: --</span>
+      <span class="chip" id="top-api-key">API KEY: MISSING</span>
+      <span class="chip" id="top-usb">USB: --</span>
+      <span class="chip warn" id="top-demo" style="display:none">DEMO MODE</span>
+    </div>
+  </header>
+
+  <aside class="sidebar">
+    <div class="user-card">
+      <div class="user-name">Admin Console</div>
+      <div class="user-sub">Terminal-042</div>
+    </div>
+
+    <button class="side-button" onclick="newScan()">New Scan</button>
+
+    <div class="menu">
+      <button class="menu-item active">Scan Overview</button>
+      <button class="menu-item">Quarantine</button>
+      <button class="menu-item">Logs</button>
+      <button class="menu-item">Reports</button>
+      <button class="menu-item">Settings</button>
+    </div>
+
+    <div class="usb-card">
+      <div class="usb-title">Connected USB</div>
+      <div id="sidebar-usb-name">No device</div>
+      <div><span class="usb-k">Source:</span> <span class="usb-v" id="sidebar-source">--</span></div>
+      <div><span class="usb-k">Destination:</span> <span class="usb-v" id="sidebar-dest">Local output</span></div>
+      <div><span class="usb-k">Output:</span> <span class="usb-v" id="sidebar-output">--</span></div>
+    </div>
+
+    <div class="usb-card" style="margin-top:12px">
+      <div class="usb-title">System Health</div>
+      <div id="sidebar-health" class="mono">Loading...</div>
+    </div>
+  </aside>
+
+  <main>
+    <div class="page-head">
+      <div>
+        <h1>Scan Overview</h1>
+      </div>
+      <div class="btn-row">
+        <button class="btn" onclick="refreshUSB()">Refresh USB</button>
+        <button class="btn" onclick="saveUSBSelection()">Save Selection</button>
+        <button class="btn primary" onclick="startPreScan()">Run Pre-scan</button>
+        <button class="btn" onclick="loadPreScanReport()">Load Pre-scan Report</button>
+        <button class="btn" onclick="startSanitize()">Proceed to Sanitize</button>
+        <button class="btn" onclick="loadSanitizeReport()">Load Sanitize Report</button>
+        <button class="btn" onclick="generateAIReport()">Generate AI Assessment</button>
+        <button class="btn" onclick="loadAIReport()">Load AI Report</button>
+      </div>
+    </div>
+
+    <section class="kpis">
+      <div class="kpi">
+        <div class="kpi-k">Files Processed</div>
+        <div>
+          <div class="kpi-v" id="kpi-processed">0</div>
+          <div class="progress-track"><div id="scan-progress-bar" class="progress-fill"></div></div>
+        </div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-k">Safe Files</div>
+        <div class="kpi-v ok" id="kpi-clean">0</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-k">Isolated Threats</div>
+        <div class="kpi-v danger" id="kpi-threat">0</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-k">Warnings</div>
+        <div class="kpi-v warn" id="kpi-warning">0</div>
+      </div>
+    </section>
+
+    <section class="grid">
+      <article class="panel">
+        <div class="panel-h">
+          <div class="panel-t">USB Selection</div>
+          <div class="btn-row">
+            <button class="btn" onclick="refreshUSB()">Refresh USB</button>
+            <button class="btn" onclick="saveUSBSelection()">Save Selection</button>
+          </div>
+        </div>
+        <div class="panel-b">
+          <div class="fields">
+            <div class="field">
+              <label for="source-usb">Source USB (untrusted)</label>
+              <select id="source-usb"></select>
+            </div>
+            <div class="field">
+              <label for="dest-usb">Destination USB (clean) or local output</label>
+              <select id="dest-usb"></select>
+            </div>
+          </div>
+          <div class="meta" id="usb-meta"></div>
+        </div>
+      </article>
+
+      <article class="panel">
+        <div class="panel-h">
+          <div class="panel-t">Scan Status</div>
+          <span id="status-pill" class="status-pill status-idle">Idle</span>
+        </div>
+        <div class="panel-b">
+          <div class="status-line">
+            <span class="chip" id="status-message">Waiting for updates...</span>
+            <span class="chip" id="status-progress">0%</span>
+          </div>
+          <div class="meta-row">
+            <div class="k">Current File</div>
+            <div class="mono" id="current-file">--</div>
+          </div>
+
+          <div class="risk-box">
+            <div class="kpi-k">Risk Level</div>
+            <div class="risk-level low" id="risk-level">LOW</div>
+            <div id="risk-reason">No findings loaded yet.</div>
+            <div class="mono" id="risk-copy">Files copied safely</div>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <section class="grid">
+      <article class="panel">
+        <div class="panel-h">
+          <div class="panel-t">AI Assessment</div>
+          <span class="chip" id="ai-meta">Model: -- | API KEY: MISSING</span>
+        </div>
+        <div class="panel-b">
+          <div class="btn-row" style="margin-bottom:8px">
+            <button class="btn" onclick="generateAIReport()">Regenerate AI Report</button>
+            <button class="btn" onclick="loadAIReport()">Refresh AI</button>
+          </div>
+          <div class="textarea" id="ai-report">No AI report generated yet.</div>
+        </div>
+      </article>
+
+      <article class="panel">
+        <div class="panel-h">
+          <div class="panel-t">Controls</div>
+        </div>
+        <div class="panel-b">
+          <div class="btn-row">
+            <a class="btn" href="/api/report/json" target="_blank">Download JSON Report</a>
+            <a class="btn" href="/api/report/html" target="_blank">Download HTML Report</a>
+            <a class="btn" href="/api/log/download" target="_blank">Download Session Log</a>
+            <a class="btn" href="/api/quarantine" target="_blank">Quarantine List</a>
+          </div>
+          <div class="btn-row" style="margin-top:8px">
+            <button class="btn" onclick="resetSession(true)">Reset Session</button>
+            <button class="btn" onclick="newScan()">New Scan</button>
+            <button class="btn danger" onclick="clearReports()">Clear Reports</button>
+            <button class="btn" onclick="loadDemoReport()">Load Demo Report</button>
+            <button class="btn" onclick="clearDemoReport()">Clear Demo Report</button>
+          </div>
+          <div class="textarea" id="threat-log" style="margin-top:10px;max-height:140px">No threat events yet.</div>
+        </div>
+      </article>
+    </section>
+
+    <section class="table-wrap">
+      <div class="panel-h">
+        <div class="panel-t">File Review</div>
+      </div>
+      <div style="overflow:auto; max-height:440px">
+        <table>
+          <thead>
+            <tr>
+              <th>Filename</th>
+              <th>File Path</th>
+              <th style="text-align:right">Size</th>
+              <th>Status</th>
+              <th>Detection</th>
+              <th style="text-align:right">Action</th>
+            </tr>
+          </thead>
+          <tbody id="file-review-body">
+            <tr><td colspan="6">No report files yet.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="tfoot" id="file-count-summary">Showing 0 files</div>
+    </section>
+  </main>
+
+  <script src="/static/js/socket.io.min.js"></script>
+  <script>
+    if (typeof io === "undefined") {
+      const fallback = document.createElement("script");
+      fallback.src = "https://cdn.socket.io/4.7.5/socket.io.min.js";
+      document.head.appendChild(fallback);
+    }
+  </script>
+  <script>
+    let usbDevices = [];
+    let latestState = { status: "idle", message: "Waiting for updates...", progress: 0, current_file: "", summary: {}, threats: [] };
+    let latestPrescanReport = null;
+    let latestSanitizeReport = null;
+    let latestAIReport = null;
+    let latestSettings = null;
+    let latestHealth = null;
+    let latestIntel = null;
+
+    let demoMode = false;
+    let demoData = null;
+
+    const DEMO_REPORT = {
+      prescan_report: {
+        summary: { total: 24, threats: 2, suspicious: 3, blocked: 4, clean: 15 },
+        threats: [{ file: "invoice_payload.exe", reason: "Malware signature", layer: "ClamAV" }],
+        suspicious: [{ file: "run_script.js", reason: "Suspicious behavior", layer: "YARA" }],
+        blocked: [{ file: "autorun.inf", reason: "Blocked extension", layer: "Policy" }],
+        clean: [{ file: "notes.txt", reason: "Safe", layer: "Scan" }]
+      },
+      sanitize_report: {
+        summary: { total: 24, copied: 10, cdr_cleaned: 5, skipped_threats: 2, skipped_suspicious: 3, skipped_blocked: 4, failed: 0 },
+        copied: [{ file: "notes.txt", action: "copied" }],
+        cdr_cleaned: [{ file: "report.pdf", action: "cdr_cleaned" }],
+        skipped: [{ file: "invoice_payload.exe", category: "threat", reason: "Threat in pre-scan" }],
+        failed: []
+      },
+      ai_report: "DEMO: Elevated risk due to threat detections. Sanitized output contains safe copied/reconstructed files.",
+      ai_model: "demo-model"
+    };
+
+    const STATUS_LABELS = {
+      idle: "Idle",
+      usb_connected: "USB Connected",
+      source_mounted: "Source Mounted",
+      destination_mounted: "Destination Mounted",
+      ready_for_prescan: "Ready for Pre-scan",
+      source_ready: "Source Ready",
+      ready: "Ready",
+      prescanning: "Pre-scanning",
+      waiting_confirm: "Waiting for Confirmation",
+      prescan_done: "Pre-scan Complete",
+      sanitizing: "Sanitizing",
+      clean: "Clean",
+      threats_found: "Threats Found",
+      ai_generating: "AI Generating",
+      ai_done: "AI Ready",
+      report_exported: "Report Exported",
+      demo_mode: "Demo Mode",
+      session_reset: "Session Reset",
+      error: "Error",
+      updating: "Updating",
+      scanning: "Scanning",
+      collecting: "Collecting",
+      starting: "Starting"
+    };
+
+    function statusLabel(s) { return STATUS_LABELS[s] || String(s || "unknown").toUpperCase(); }
+    function safeNum(v) { const n = Number(v); return Number.isFinite(n) ? n : 0; }
+    function shortText(v, n = 90) { const s = String(v || ""); return s.length > n ? s.slice(0, n) + "..." : s; }
+    function groqKeyStatus() {
+      if (!latestSettings) return "MISSING";
+      return latestSettings.groq_api_key_status === "CONFIGURED" ? "CONFIGURED" : "MISSING";
+    }
+
+    async function fetchJSON(url, opts = null) {
+      const res = await fetch(url, opts || {});
+      return await res.json();
+    }
+
+    function effectivePre() { return demoMode ? demoData.prescan_report : latestPrescanReport; }
+    function effectiveSan() { return demoMode ? demoData.sanitize_report : latestSanitizeReport; }
+    function effectiveAI() { return demoMode ? demoData.ai_report : latestAIReport; }
+
+    function calcRisk(pre, san) {
+      const ps = (pre && pre.summary) || {};
+      const ss = (san && san.summary) || {};
+      const threats = safeNum(ps.threats) + safeNum(ss.skipped_threats);
+      const suspicious = safeNum(ps.suspicious) + safeNum(ss.skipped_suspicious);
+      const blocked = safeNum(ps.blocked) + safeNum(ss.skipped_blocked);
+      const copied = safeNum(ss.copied) + safeNum(ss.cdr_cleaned);
+
+      let level = "LOW";
+      let reason = "No threat/suspicious/blocked findings in current reports.";
+      if (threats > 0 || (copied === 0 && (suspicious > 0 || blocked > 0))) {
+        level = "HIGH";
+        reason = "Threats found or no safe files copied due to policy findings.";
+      } else if (suspicious > 0 || blocked > 0) {
+        level = "MEDIUM";
+        reason = "Suspicious/blocked files detected; manual review recommended.";
+      }
+
+      return {
+        level,
+        reason,
+        copiedIndicator: copied > 0 ? "Files copied safely" : "No files copied",
+        threats,
+        warnings: suspicious + blocked,
+        copied
+      };
+    }
+
+    function badgeClass(status) {
+      const s = String(status || "").toUpperCase();
+      if (s === "THREAT") return "b-threat";
+      if (s === "SUSPICIOUS") return "b-suspicious";
+      if (s === "BLOCKED") return "b-blocked";
+      if (s === "SKIPPED") return "b-skipped";
+      if (s === "COPIED") return "b-copied";
+      return "b-clean";
+    }
+
+    function setTopMeta(data) {
+      document.getElementById("top-status").textContent = `Status: ${statusLabel(data.status)}`;
+      document.getElementById("top-model").textContent = `Model: ${(latestSettings && latestSettings.groq_model) || "--"}`;
+      document.getElementById("top-api-key").textContent = `API KEY: ${groqKeyStatus()}`;
+      const usb = latestHealth ? `${latestHealth.source_selected ? "src" : "no-src"} / ${latestHealth.destination_selected ? "dst" : "local-output"}` : "--";
+      document.getElementById("top-usb").textContent = `USB: ${usb}`;
+      document.getElementById("top-demo").style.display = demoMode ? "inline-block" : "none";
+    }
+
+    function renderUSBOptions(data) {
+      const src = document.getElementById("source-usb");
+      const dst = document.getElementById("dest-usb");
+      const meta = document.getElementById("usb-meta");
+
+      usbDevices = data.devices || [];
+      if (!usbDevices.length) {
+        src.innerHTML = "<option value=''>No USB devices connected</option>";
+        dst.innerHTML = "<option value=''>Use local output</option>";
+        meta.innerHTML = "<div class='meta-row'><div class='k'>USB State</div><div>No devices</div></div>";
+        return;
+      }
+
+      const opts = usbDevices.map(d => {
+        const hints = (d.role_hints || []).join(", ");
+        const suffix = hints ? ` [${hints}]` : "";
+        return `<option value='${d.id}'>${d.label || d.name} - ${d.size || "?"} - ${d.mountpoint || ""}${suffix}</option>`;
+      }).join("");
+
+      src.innerHTML = opts;
+      dst.innerHTML = `<option value=''>Use local output folder</option>${opts}`;
+
+      let sourceId = data.source ? data.source.id : "";
+      let destId = data.destination ? data.destination.id : "";
+      if (!sourceId && !data.auto_assign_enabled && data.suggested_source) sourceId = data.suggested_source;
+      if (!destId && !data.auto_assign_enabled && data.suggested_destination) destId = data.suggested_destination;
+
+      if (sourceId) src.value = sourceId;
+      if (destId) dst.value = destId;
+
+      meta.innerHTML = `
+        <div class='meta-row'><div class='k'>Connected USBs</div><div>${usbDevices.length}</div></div>
+        <div class='meta-row'><div class='k'>Auto role assign</div><div>${data.auto_assign_enabled ? "enabled" : "disabled"}</div></div>
+        <div class='meta-row'><div class='k'>Suggested source</div><div class='mono'>${data.suggested_source || "none"}</div></div>
+        <div class='meta-row'><div class='k'>Suggested destination</div><div class='mono'>${data.suggested_destination || "none"}</div></div>
+      `;
+
+      const s = data.source;
+      const d = data.destination;
+      document.getElementById("sidebar-usb-name").textContent = s ? (s.label || s.name || "USB") : "No device selected";
+      document.getElementById("sidebar-source").textContent = s ? (s.mountpoint || s.path || "--") : "--";
+      document.getElementById("sidebar-dest").textContent = d ? (d.mountpoint || d.path || "--") : "Local output";
+      document.getElementById("sidebar-output").textContent = (latestSettings && latestSettings.local_output_dir) || "--";
+    }
+
+    function renderStatusAndKPIs() {
+      const state = latestState;
+      const summary = state.summary || {};
+      const total = safeNum(summary.total_files || summary.total);
+      const clean = safeNum(summary.clean_files || summary.clean || (summary.copied || 0) + (summary.cdr_cleaned || 0));
+
+      const risk = calcRisk(effectivePre(), effectiveSan());
+
+      document.getElementById("kpi-processed").textContent = total;
+      document.getElementById("kpi-clean").textContent = clean;
+      document.getElementById("kpi-threat").textContent = risk.threats;
+      document.getElementById("kpi-warning").textContent = risk.warnings;
+
+      const pct = safeNum(state.progress);
+      document.getElementById("scan-progress-bar").style.width = `${pct}%`;
+      document.getElementById("status-progress").textContent = `${pct}%`;
+
+      const pill = document.getElementById("status-pill");
+      pill.className = `status-pill status-${state.status || "idle"}`;
+      pill.textContent = statusLabel(state.status);
+
+      document.getElementById("status-message").textContent = demoMode
+        ? "DEMO mode active. Showing presentation dataset."
+        : (state.message || "Waiting for updates...");
+
+      document.getElementById("current-file").textContent = shortText(state.current_file || "--", 88);
+
+      const level = document.getElementById("risk-level");
+      level.textContent = risk.level;
+      level.className = `risk-level ${risk.level.toLowerCase()}`;
+      document.getElementById("risk-reason").textContent = risk.reason;
+      document.getElementById("risk-copy").textContent = risk.copiedIndicator;
+
+      setTopMeta(state);
+    }
+
+    function renderAI() {
+      const ai = effectiveAI();
+      const model = demoMode ? DEMO_REPORT.ai_model : ((latestSettings && latestSettings.groq_model) || "--");
+      document.getElementById("ai-meta").textContent = `Model: ${model} | API KEY: ${groqKeyStatus()}`;
+      document.getElementById("ai-report").textContent = ai || "No AI report generated yet.";
+    }
+
+    function renderThreatLog() {
+      const lines = [];
+      for (const t of (latestState.threats || []).slice(-40)) {
+        lines.push(`[LIVE] ${t.file || "--"} | ${t.layer || "scan"} | ${t.threat || ""}`);
+      }
+
+      const pre = effectivePre() || {};
+      for (const x of (pre.threats || [])) lines.push(`[PRESCAN-THREAT] ${x.file || ""} | ${x.layer || ""} | ${x.reason || ""}`);
+      for (const x of (pre.suspicious || [])) lines.push(`[PRESCAN-SUSPICIOUS] ${x.file || ""} | ${x.layer || ""} | ${x.reason || ""}`);
+      for (const x of (pre.blocked || [])) lines.push(`[PRESCAN-BLOCKED] ${x.file || ""} | ${x.layer || ""} | ${x.reason || ""}`);
+
+      document.getElementById("threat-log").textContent = lines.length ? lines.join("\n") : "No threat events yet.";
+    }
+
+    function renderFilesTable() {
+      const body = document.getElementById("file-review-body");
+      const rows = [];
+      const pre = effectivePre() || {};
+      const san = effectiveSan() || {};
+
+      for (const it of (pre.threats || [])) rows.push({ file: it.file, path: it.path || "--", size: it.size || "--", status: "THREAT", detect: it.layer || "pre-scan", action: it.reason || "quarantine/skip" });
+      for (const it of (pre.suspicious || [])) rows.push({ file: it.file, path: it.path || "--", size: it.size || "--", status: "SUSPICIOUS", detect: it.layer || "pre-scan", action: it.reason || "skip" });
+      for (const it of (pre.blocked || [])) rows.push({ file: it.file, path: it.path || "--", size: it.size || "--", status: "BLOCKED", detect: it.layer || "policy", action: it.reason || "skip" });
+      for (const it of (san.skipped || [])) rows.push({ file: it.file || it.path, path: it.path || "--", size: it.size || "--", status: "SKIPPED", detect: it.category || "sanitize", action: it.reason || "not copied" });
+      for (const it of (san.copied || [])) rows.push({ file: it.file, path: it.source_path || "--", size: it.size || "--", status: "COPIED", detect: it.action || "sanitize", action: "copied" });
+      for (const it of (san.cdr_cleaned || [])) rows.push({ file: it.file, path: it.source_path || "--", size: it.size || "--", status: "CLEAN", detect: it.action || "cdr", action: "reconstructed" });
+
+      if (!rows.length) {
+        body.innerHTML = "<tr><td colspan='6'>No report files yet.</td></tr>";
+        document.getElementById("file-count-summary").textContent = "Showing 0 files";
+        return;
+      }
+
+      body.innerHTML = rows.slice(0, 350).map(r => `
+        <tr>
+          <td>${r.file || "--"}</td>
+          <td><span class='path'>${r.path || "--"}</span></td>
+          <td style='text-align:right'>${r.size || "--"}</td>
+          <td><span class='badge ${badgeClass(r.status)}'>${r.status}</span></td>
+          <td>${r.detect || "--"}</td>
+          <td style='text-align:right'>${r.action || "--"}</td>
+        </tr>
+      `).join("");
+
+      document.getElementById("file-count-summary").textContent = `Showing ${rows.length} files in current review list`;
+    }
+
+    function renderSidebarHealth() {
+      const h = latestHealth || {};
+      document.getElementById("sidebar-health").textContent = [
+        `svc=${h.service_state || "running"}`,
+        `clam=${h.clamav_socket_exists ? "ok" : "missing"}`,
+        `free=${h.disk_free_gb != null ? h.disk_free_gb + "GB" : "?"}`,
+        `cpu=${h.cpu_temp_c != null ? h.cpu_temp_c + "C" : "?"}`
+      ].join(" | ");
+    }
+
+    function renderAll() {
+      renderStatusAndKPIs();
+      renderAI();
+      renderThreatLog();
+      renderFilesTable();
+      renderSidebarHealth();
+    }
+
+    async function refreshUSB() {
+      try {
+        const data = await fetchJSON("/api/usb");
+        renderUSBOptions(data);
+        renderAll();
+      } catch (e) {
+        alert("USB refresh failed: " + e);
+      }
+    }
+
+    async function saveUSBSelection() {
+      const source = document.getElementById("source-usb")?.value;
+      const destination = document.getElementById("dest-usb")?.value;
+      if (!source) {
+        alert("Select a source USB first.");
+        return;
+      }
+      if (source && destination && source === destination) {
+        alert("Source and destination cannot be the same USB.");
+        return;
+      }
+
+      const res = await fetchJSON("/api/usb/select", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ source, destination })
+      });
+      alert(res.message || "USB selection saved");
+      await refreshUSB();
+    }
+
+    async function startPreScan() {
+      if (!confirm("Run pre-scan on selected source USB?")) return;
+      const res = await fetchJSON("/api/prescan/start", { method: "POST" });
+      alert(res.message || "Pre-scan started");
+      setTimeout(loadPreScanReport, 1500);
+    }
+
+    async function startSanitize() {
+      if (!confirm("Proceed to sanitize using latest pre-scan report?")) return;
+      const res = await fetchJSON("/api/sanitize/start", { method: "POST" });
+      alert(res.message || "Sanitize started");
+      setTimeout(loadSanitizeReport, 1500);
+    }
+
+    async function generateAIReport() {
+      if (!confirm("Generate AI assessment from report metadata?")) return;
+      const res = await fetchJSON("/api/ai/generate", { method: "POST" });
+      alert(res.message || "AI generation started");
+      setTimeout(loadAIReport, 1500);
+    }
+
+    async function loadPreScanReport() {
+      try {
+        latestPrescanReport = await fetchJSON("/api/prescan/report");
+        if (!demoMode) renderAll();
+      } catch (e) {
+        console.error("Pre-scan report load failed", e);
+      }
+    }
+
+    async function loadSanitizeReport() {
+      try {
+        latestSanitizeReport = await fetchJSON("/api/sanitize/report");
+        if (!demoMode) renderAll();
+      } catch (e) {
+        console.error("Sanitize report load failed", e);
+      }
+    }
+
+    async function loadAIReport() {
+      try {
+        const data = await fetchJSON("/api/ai/report");
+        latestAIReport = data.ok ? data.ai_report : null;
+        if (!demoMode) renderAll();
+      } catch (e) {
+        console.error("AI report load failed", e);
+      }
+    }
+
+    async function loadHealth() {
+      try {
+        latestHealth = await fetchJSON("/api/system/health");
+        renderAll();
+      } catch (e) {
+        console.error("Health API failed", e);
+      }
+    }
+
+    async function loadIntel() {
+      try {
+        latestIntel = await fetchJSON("/api/intel/status");
+      } catch (e) {
+        console.error("Intel API failed", e);
+      }
+    }
+
+    async function loadSettings() {
+      try {
+        latestSettings = await fetchJSON("/api/settings");
+        renderAll();
+      } catch (e) {
+        console.error("Settings API failed", e);
+      }
+    }
+
+    async function resetSession(keepUSB = true) {
+      if (!confirm("Reset current session state and clear reports?")) return;
+      const res = await fetchJSON("/api/session/reset", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ keep_usb: keepUSB, clear_reports: true })
+      });
+      alert(res.message || "Session reset complete");
+      latestPrescanReport = null;
+      latestSanitizeReport = null;
+      latestAIReport = null;
+      demoMode = false;
+      demoData = null;
+      await refreshUSB();
+      await loadHealth();
+      renderAll();
+    }
+
+    async function newScan() {
+      if (!confirm("Start a new scan session?")) return;
+      await resetSession(true);
+    }
+
+    async function clearReports() {
+      if (!confirm("Clear reports and progress while keeping USB selection?")) return;
+      const res = await fetchJSON("/api/session/reset", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ keep_usb: true, clear_reports: true })
+      });
+      alert(res.message || "Reports cleared");
+      latestPrescanReport = null;
+      latestSanitizeReport = null;
+      latestAIReport = null;
+      demoMode = false;
+      demoData = null;
+      renderAll();
+    }
+
+    function loadDemoReport() {
+      if ((latestPrescanReport || latestSanitizeReport || latestAIReport) && !confirm("Real report data exists. Load demo overlay anyway?")) {
+        return;
+      }
+      demoMode = true;
+      demoData = JSON.parse(JSON.stringify(DEMO_REPORT));
+      latestState.status = "demo_mode";
+      latestState.message = "Demo report loaded for presentation.";
+      renderAll();
+    }
+
+    function clearDemoReport() {
+      demoMode = false;
+      demoData = null;
+      renderAll();
+    }
+
+    function initSocket(attempt = 0) {
+      if (typeof io !== "function") {
+        if (attempt < 40) setTimeout(() => initSocket(attempt + 1), 150);
+        return;
+      }
+      const socket = io();
+      socket.on("connect", () => socket.emit("request_state"));
+      socket.on("update", data => {
+        latestState = data || latestState;
+        if (!demoMode) renderAll();
+      });
+    }
+
+    async function boot() {
+      await Promise.all([
+        refreshUSB(),
+        loadPreScanReport(),
+        loadSanitizeReport(),
+        loadAIReport(),
+        loadHealth(),
+        loadIntel(),
+        loadSettings()
+      ]);
+
+      renderAll();
+      setInterval(refreshUSB, 6000);
+      setInterval(loadPreScanReport, 6000);
+      setInterval(loadSanitizeReport, 6000);
+      setInterval(loadAIReport, 7000);
+      setInterval(loadHealth, 10000);
+      setInterval(loadIntel, 12000);
+      setInterval(loadSettings, 15000);
+    }
+
+    boot();
+    initSocket();
+  </script>
+</body>
+</html>
